@@ -1,0 +1,49 @@
+pytz objects are not fully compatible with tzinfo datetime field, use localize() to get
+correct results with recent pytz/tzdata releases (after extending supported dates,
+the default tz offset is lunar time based).
+Due to wrong usage, two test cases expected result were wrong (assuming +0100 for CET,
+like in the beginning of the year, not +0200, taking DST in account on given date).
+--- Flask-RESTful-0.3.10/tests/test_fields.py.orig	2021-05-17 21:16:30.000000000 +0200
++++ Flask-RESTful-0.3.10/tests/test_fields.py	2025-12-21 17:54:34.773255578 +0100
+@@ -55,7 +55,7 @@ def test_rfc822_datetime_formatters():
+          "Sat, 01 Jan 2011 23:59:59 -0000"),
+         (datetime(2011, 1, 1, 23, 59, 59, tzinfo=pytz.utc),
+          "Sat, 01 Jan 2011 23:59:59 -0000"),
+-        (datetime(2011, 1, 1, 23, 59, 59, tzinfo=pytz.timezone('CET')),
++        (pytz.timezone('CET').localize(datetime(2011, 1, 1, 23, 59, 59)),
+          "Sat, 01 Jan 2011 22:59:59 -0000")
+     ]
+     for date_obj, expected in dates:
+@@ -73,7 +73,7 @@ def test_iso8601_datetime_formatters():
+          "2011-01-01T23:59:59+00:00"),
+         (datetime(2011, 1, 1, 23, 59, 59, 1000, tzinfo=pytz.utc),
+          "2011-01-01T23:59:59.001000+00:00"),
+-        (datetime(2011, 1, 1, 23, 59, 59, tzinfo=pytz.timezone('CET')),
++        (pytz.timezone('CET').localize(datetime(2011, 1, 1, 23, 59, 59)),
+          "2011-01-01T23:59:59+01:00")
+     ]
+     for date_obj, expected in dates:
+@@ -364,9 +364,9 @@ class FieldsTestCase(unittest.TestCase):
+         self.assertEqual("Mon, 22 Aug 2011 20:58:45 -0000", field.output("bar", obj))
+ 
+     def test_rfc822_date_field_with_offset(self):
+-        obj = {"bar": datetime(2011, 8, 22, 20, 58, 45, tzinfo=pytz.timezone('CET'))}
++        obj = {"bar": pytz.timezone('CET').localize(datetime(2011, 8, 22, 20, 58, 45))}
+         field = fields.DateTime()
+-        self.assertEqual("Mon, 22 Aug 2011 19:58:45 -0000", field.output("bar", obj))
++        self.assertEqual("Mon, 22 Aug 2011 18:58:45 -0000", field.output("bar", obj))
+ 
+     def test_iso8601_date_field_without_offset(self):
+         obj = {"bar": datetime(2011, 8, 22, 20, 58, 45)}
+@@ -374,9 +374,9 @@ class FieldsTestCase(unittest.TestCase):
+         self.assertEqual("2011-08-22T20:58:45", field.output("bar", obj))
+ 
+     def test_iso8601_date_field_with_offset(self):
+-        obj = {"bar": datetime(2011, 8, 22, 20, 58, 45, tzinfo=pytz.timezone('CET'))}
++        obj = {"bar": pytz.timezone('CET').localize(datetime(2011, 8, 22, 20, 58, 45))}
+         field = fields.DateTime(dt_format='iso8601')
+-        self.assertEqual("2011-08-22T20:58:45+01:00", field.output("bar", obj))
++        self.assertEqual("2011-08-22T20:58:45+02:00", field.output("bar", obj))
+ 
+     def test_unsupported_datetime_format(self):
+         obj = {"bar": datetime(2011, 8, 22, 20, 58, 45)}

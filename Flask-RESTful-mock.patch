@@ -1,0 +1,27 @@
+--- Flask-RESTful-0.3.10/tests/test_fields.py.orig	2025-12-22 05:35:25.708779441 +0100
++++ Flask-RESTful-0.3.10/tests/test_fields.py	2025-12-22 05:37:46.711348897 +0100
+@@ -2,7 +2,10 @@ from decimal import Decimal
+ from functools import partial
+ import pytz
+ import unittest
+-from mock import Mock
++try:
++    from mock import Mock
++except ImportError:
++    from unittest.mock import Mock
+ from flask_restful.fields import MarshallingException
+ from flask_restful.utils import OrderedDict
+ from flask_restful import fields
+--- Flask-RESTful-0.3.10/tests/test_reqparse.py.orig	2021-05-17 21:16:30.000000000 +0200
++++ Flask-RESTful-0.3.10/tests/test_reqparse.py	2025-12-22 05:38:12.091211403 +0100
+@@ -1,6 +1,9 @@
+ # -*- coding: utf-8 -*-
+ import unittest
+-from mock import Mock, patch
++try:
++    from mock import Mock, patch
++except ImportError:
++    from unittest.mock import Mock, patch
+ from flask import Flask
+ from werkzeug import exceptions
+ from werkzeug.wrappers import Request

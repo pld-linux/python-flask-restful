@@ -1,0 +1,31 @@
+From 923c3938ed9ba6eb81bd8b2b966fd64ae988a042 Mon Sep 17 00:00:00 2001
+From: menglutao <azraeltml@gmail.com>
+Date: Wed, 27 Dec 2023 13:48:19 +0100
+Subject: [PATCH] Set self.app in init_app
+
+---
+ flask_restful/__init__.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/flask_restful/__init__.py b/flask_restful/__init__.py
+index 46915c8b..9d64dc86 100644
+--- a/flask_restful/__init__.py
++++ b/flask_restful/__init__.py
+@@ -118,8 +118,7 @@ def __init__(self, app=None, prefix='',
+         self.app = None
+         self.blueprint = None
+ 
+-        if app is not None:
+-            self.app = app
++        if app is not None:          
+             self.init_app(app)
+ 
+     def init_app(self, app):
+@@ -137,6 +136,7 @@ def init_app(self, app):
+             api.init_app(app)
+ 
+         """
++        self.app = app  # Set the app here
+         # If app is a blueprint, defer the initialization
+         try:
+             app.record(self._deferred_blueprint_init)

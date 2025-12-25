@@ -1,0 +1,63 @@
+From 51a6373d95918bd55bfede7918a2b71d28a32ee2 Mon Sep 17 00:00:00 2001
+From: Mark Wine <marcoxwine@gmail.com>
+Date: Wed, 5 Jun 2024 21:27:32 -0700
+Subject: [PATCH] remove json parsing if content type is not application/json
+
+---
+ flask_restful/reqparse.py |  8 +++++++-
+ tests/test_reqparse.py    | 16 ++++++++++++++++
+ 2 files changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/flask_restful/reqparse.py b/flask_restful/reqparse.py
+index 9bb30991..121c7be6 100644
+--- a/flask_restful/reqparse.py
++++ b/flask_restful/reqparse.py
+@@ -113,6 +113,12 @@ def source(self, request):
+         """Pulls values off the request in the provided location
+         :param request: The flask request object to parse arguments from
+         """
++        location = self.location
++        if getattr(request, "content_type", "") != "application/json":
++            if self.location == "json":
++                return MultiDict()
++            elif "json" in self.location:
++                location = tuple(loc for loc in self.location if loc != 'json')
+         if isinstance(self.location, six.string_types):
+             value = getattr(request, self.location, MultiDict())
+             if callable(value):
+@@ -121,7 +127,7 @@ def source(self, request):
+                 return value
+         else:
+             values = MultiDict()
+-            for l in self.location:
++            for l in location:
+                 value = getattr(request, l, None)
+                 if callable(value):
+                     value = value()
+diff --git a/tests/test_reqparse.py b/tests/test_reqparse.py
+index 1d75e404..762cff59 100644
+--- a/tests/test_reqparse.py
++++ b/tests/test_reqparse.py
+@@ -811,6 +811,22 @@ def test_not_json_location_and_content_type_json(self):
+                                       content_type='application/json'):
+             parser.parse_args()  # Should not raise a 400: BadRequest
+ 
++    def test_content_type_not_json(self):
++        app = Flask(__name__)
++
++        parser = RequestParser()
++        parser.add_argument("foo")
++
++        with app.test_request_context("/bubble", method="get", data=json.dumps({"foo": "bar"})):
++            args = parser.parse_args()
++            self.assertIsNone(args.get("foo"))
++
++        with app.test_request_context("/bubble", method="get",
++                                      content_type="application/json",
++                                      data=json.dumps({"foo": "bar"})):
++            args = parser.parse_args()
++            self.assertEqual(args["foo"], "bar")
++
+     def test_request_parser_remove_argument(self):
+         req = Request.from_values("/bubble?foo=baz")
+         parser = RequestParser()

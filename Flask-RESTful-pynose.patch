@@ -1,0 +1,20 @@
+pynose doesn't define PEP8'd assert_snake_case variants of TestCase.assertCamelCases in nose.tools
+--- Flask-RESTful-0.3.10/tests/test_fields.py.orig	2025-12-23 06:12:25.239117653 +0100
++++ Flask-RESTful-0.3.10/tests/test_fields.py	2025-12-23 06:27:01.096706053 +0100
+@@ -12,7 +12,15 @@ from flask_restful import fields
+ from datetime import datetime, timedelta, tzinfo
+ from flask import Flask, Blueprint
+ #noinspection PyUnresolvedReferences
+-from nose.tools import assert_equals  # you need it for tests in form of continuations
++try:
++    from nose.tools import assert_equals  # you need it for tests in form of continuations
++except ImportError:
++    class _FakeCase(unittest.TestCase):
++        def nop():
++            pass
++    _t = _FakeCase("nop")
++    def assert_equals(a, b):
++        return _t.assertEqual(a, b)
+ 
+ 
+ class Foo(object):
