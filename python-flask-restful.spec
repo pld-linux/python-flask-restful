@@ -2,7 +2,7 @@
 # Conditional build:
 %bcond_with	doc	# Sphinx documentation (_themes dir is missing in sdist)
 %bcond_without	tests	# unit tests
-%bcond_without	python2 # CPython 2.x module
+%bcond_with	python2 # CPython 2.x module
 %bcond_without	python3 # CPython 3.x module
 
 Summary:	Simple framework for creating REST APIs
